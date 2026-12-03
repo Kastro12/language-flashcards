@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Language Cards — Učenje engleskog</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div><span class="eyebrow">LANGUAGE CARDS</span><h1>Vežbaj engleski</h1></div>
+    </header>
+    <section class="direction" aria-label="Smer prevoda">
+      <span id="direction-en" class="selected">EN → SR</span>
+      <button id="switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="Prikazuj srpski umesto engleskog" disabled><span></span></button>
+      <span id="direction-sr">SR → EN</span>
+    </section>
+    <section class="card" aria-label="Kartica za učenje">
+      <div class="card-meta"><span id="source-language">ENGLESKI</span><span id="counter">0 / 0</span></div>
+      <div class="phrase-area" aria-live="polite"><h2 id="phrase">Učitavanje fraza…</h2></div>
+      <button id="reveal" class="primary" type="button" aria-expanded="false" aria-controls="answer" disabled>Prikaži prevod</button>
+      <div id="answer" class="answer" aria-live="polite"><span id="target-language"></span><p id="translation" hidden></p><p id="placeholder">Prvo pokušaj da prevedeš samostalno.</p></div>
+    </section>
+    <div class="progress" role="progressbar" aria-label="Pozicija u listi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div>
+    <nav class="navigation" aria-label="Navigacija kroz fraze">
+      <button id="previous" type="button" disabled>← Prethodna</button>
+      <button id="next" type="button" disabled>Sledeća →</button>
+    </nav>
+    <p id="status" class="status" role="status"></p>
+    <p class="hint">Tastatura: ← → za fraze · Space za prevod</p>
+  </main>
+  <!-- Kopija phrases.json za direktno otvaranje stranice preko file://. -->
+  <script id="local-phrases" type="application/json">
+[
+  { "en": "Make the right decision", "sr": "Doneti pravu odluku" },
+  { "en": "Take your time", "sr": "Ne žuri" },
+  { "en": "It depends on the situation", "sr": "Zavisi od situacije" },
+  { "en": "Keep in mind", "sr": "Imaj na umu" },
+  { "en": "Find a solution", "sr": "Pronaći rešenje" },
+  { "en": "I will get back to you", "sr": "Javiću ti se ponovo" },
+  { "en": "Pay attention to details", "sr": "Obratiti pažnju na detalje" },
+  { "en": "I am looking forward to it", "sr": "Radujem se tome" },
+  { "en": "Figure out how it works", "sr": "Shvatiti kako to funkcioniše" },
+  { "en": "That makes sense", "sr": "To ima smisla" }
+]
+  </script>
+</body>
+</html>
