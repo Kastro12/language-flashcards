@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sr-Latn">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Language Cards — Učenje engleskog</title>
+  <title>Language Cards — Practice English</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
@@ -12,31 +12,31 @@
     <header class="header">
       <span class="eyebrow">LANGUAGE CARDS</span>
       <div class="header-row">
-        <h1>Vežbaj engleski</h1>
+        <h1>Practice English</h1>
         <button id="reset" type="button" disabled>Reset</button>
       </div>
     </header>
-    <section class="direction" aria-label="Smer prevoda">
+    <section class="direction" aria-label="Translation direction">
       <span id="direction-en" class="selected">EN → SR</span>
-      <button id="switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="Prikazuj srpski umesto engleskog" disabled><span></span></button>
+      <button id="switch" class="switch" type="button" role="switch" aria-checked="false" aria-label="Translate from Serbian to English" disabled><span></span></button>
       <span id="direction-sr">SR → EN</span>
     </section>
-    <section class="card" aria-label="Kartica za učenje">
-      <div class="card-meta"><span id="source-language">ENGLESKI</span><span id="counter">0 / 0</span></div>
-      <div class="phrase-area" aria-live="polite"><h2 id="phrase">Učitavanje fraza…</h2></div>
-      <button id="reveal" class="primary" type="button" aria-expanded="false" aria-controls="answer" disabled>Prikaži prevod</button>
-      <div id="answer" class="answer" aria-live="polite"><span id="target-language"></span><p id="translation" hidden></p><p id="placeholder">Prvo pokušaj da prevedeš samostalno.</p></div>
+    <section class="card" aria-label="Flashcard">
+      <div class="card-meta"><span id="source-language">ENGLISH</span><span id="counter">0 / 0</span></div>
+      <div class="phrase-area" aria-live="polite"><h2 id="phrase">Loading phrases…</h2></div>
+      <button id="reveal" class="primary" type="button" aria-expanded="false" aria-controls="answer" disabled>Show translation</button>
+      <div id="answer" class="answer" aria-live="polite"><span id="target-language"></span><p id="translation" hidden></p><p id="placeholder">Try translating the phrase yourself first.</p></div>
     </section>
-    <div class="progress" role="progressbar" aria-label="Pozicija u listi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div>
-    <nav class="navigation" aria-label="Navigacija kroz fraze">
-      <button id="previous" type="button" disabled>← Prethodna</button>
+    <div class="progress" role="progressbar" aria-label="Card progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div>
+    <nav class="navigation" aria-label="Flashcard navigation">
+      <button id="previous" type="button" disabled>← Previous</button>
       <button id="repeat" type="button" aria-pressed="false" disabled>Repeat</button>
-      <button id="next" type="button" disabled>Sledeća →</button>
+      <button id="next" type="button" disabled>Next →</button>
     </nav>
     <p id="status" class="status" role="status"></p>
-    <p class="hint">Tastatura: ← → za fraze · Space za prevod</p>
+    <p class="hint">← → to navigate · Space to show or hide the translation</p>
   </main>
-  <!-- Kopija phrases.json za direktno otvaranje stranice preko file://. -->
+  <!-- Embedded phrases for opening the page directly via file://. -->
   <script id="local-phrases" type="application/json">
 [
   { "en": "Make the right decision", "sr": "Doneti pravu odluku" },

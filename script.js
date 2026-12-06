@@ -57,20 +57,20 @@ function render() {
   const item = phrases[phraseIndex];
   const source = reversed ? 'sr' : 'en';
   const target = reversed ? 'en' : 'sr';
-  $('source-language').textContent = reversed ? 'SRPSKI' : 'ENGLESKI';
-  $('target-language').textContent = revealed ? (reversed ? 'ENGLESKI' : 'SRPSKI') : '';
-  $('phrase').textContent = item?.[source] || 'Fraze nisu dostupne.';
-  $('phrase').lang = item && !reversed ? 'en' : 'sr-Latn';
+  $('source-language').textContent = reversed ? 'SERBIAN' : 'ENGLISH';
+  $('target-language').textContent = revealed ? (reversed ? 'ENGLISH' : 'SERBIAN') : '';
+  $('phrase').textContent = item?.[source] || 'No phrases available.';
+  $('phrase').lang = item && reversed ? 'sr-Latn' : 'en';
   $('translation').textContent = item?.[target] || '';
   $('translation').lang = reversed ? 'en' : 'sr-Latn';
   $('translation').hidden = !revealed;
   $('placeholder').hidden = !item || revealed;
-  $('reveal').textContent = revealed ? 'Sakrij prevod' : 'Prikaži prevod';
+  $('reveal').textContent = revealed ? 'Hide translation' : 'Show translation';
   $('reveal').setAttribute('aria-expanded', String(revealed));
   $('switch').setAttribute('aria-checked', String(reversed));
   $('direction-en').classList.toggle('selected', !reversed);
   $('direction-sr').classList.toggle('selected', reversed);
-  $('counter').textContent = `${isReviewing ? 'Ponavljanje · ' : ''}${item ? index + 1 : 0} / ${count}`;
+  $('counter').textContent = `${isReviewing ? 'Review · ' : ''}${item ? index + 1 : 0} / ${count}`;
   $('reset').disabled = !item;
   $('switch').disabled = !item;
   $('reveal').disabled = !item;
@@ -78,9 +78,9 @@ function render() {
   $('repeat').disabled = !item;
   $('repeat').setAttribute('aria-pressed', String(repeatQueue.includes(phraseIds[phraseIndex])));
   $('next').disabled = !item || (phrases.length === 1 && !isReviewing && !repeatQueue.length);
-  $('next').textContent = 'Sledeća →';
+  $('next').textContent = 'Next →';
   if (item && index === count - 1) {
-    $('next').textContent = repeatQueue.length ? 'Ponavljaj →' : 'Od početka ↻';
+    $('next').textContent = repeatQueue.length ? 'Start review →' : 'Start over ↻';
   }
   const percent = item ? Math.round((index + 1) / count * 100) : 0;
   $('progress').style.width = `${percent}%`;
@@ -89,7 +89,7 @@ function render() {
 
 function setPhrases(data) {
   if (!Array.isArray(data) || !data.length || !data.every(item => item && typeof item.en === 'string' && item.en.trim() && typeof item.sr === 'string' && item.sr.trim())) {
-    throw new Error('JSON mora sadržati niz objekata sa nepraznim poljima en i sr.');
+    throw new Error('The JSON file must contain a list of phrases with non-empty en and sr fields.');
   }
   phrases = data;
   // Identical phrase pairs can occur on more than one card.
@@ -170,11 +170,11 @@ async function init() {
       return;
     }
     const response = await fetch('./phrases.json');
-    if (!response.ok) throw new Error('Fajl phrases.json nije dostupan.');
+    if (!response.ok) throw new Error('The phrases.json file is unavailable.');
     setPhrases(await response.json());
   } catch (error) {
     render();
-    $('status').textContent = `Greška pri učitavanju fraza: ${error.message}`;
+    $('status').textContent = `Could not load phrases. ${error.message}`;
   }
 }
 
