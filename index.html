@@ -10,7 +10,11 @@
 <body>
   <main class="app">
     <header class="header">
-      <div><span class="eyebrow">LANGUAGE CARDS</span><h1>Vežbaj engleski</h1></div>
+      <span class="eyebrow">LANGUAGE CARDS</span>
+      <div class="header-row">
+        <h1>Vežbaj engleski</h1>
+        <button id="reset" type="button" disabled>Reset</button>
+      </div>
     </header>
     <section class="direction" aria-label="Smer prevoda">
       <span id="direction-en" class="selected">EN → SR</span>
@@ -26,6 +30,7 @@
     <div class="progress" role="progressbar" aria-label="Pozicija u listi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progress"></div></div>
     <nav class="navigation" aria-label="Navigacija kroz fraze">
       <button id="previous" type="button" disabled>← Prethodna</button>
+      <button id="repeat" type="button" aria-pressed="false" disabled>Repeat</button>
       <button id="next" type="button" disabled>Sledeća →</button>
     </nav>
     <p id="status" class="status" role="status"></p>

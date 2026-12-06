@@ -1,11 +1,60 @@
 const $ = (id) => document.getElementById(id);
+const sessionKey = 'language-flashcards:study';
 let phrases = [];
-let index = 0;
-let reversed = false;
+let phraseIds = [];
+let session = newSession();
 let revealed = false;
 
+function newSession() {
+  return { reversed: false, index: 0, reviewQueue: [], repeatQueue: [] };
+}
+
+function restoreSession() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(sessionKey));
+    if (!saved || typeof saved.reversed !== 'boolean') return;
+
+    const isPhraseIndex = (id) => Number.isInteger(id) && id >= 0 && id < phrases.length;
+    const isQueue = (queue) => Array.isArray(queue) && queue.every(isPhraseIndex);
+    if (!isQueue(saved.reviewQueue) || !isQueue(saved.repeatQueue)) return;
+
+    const count = saved.reviewQueue.length || phrases.length;
+    if (!Number.isInteger(saved.index) || saved.index < 0 || saved.index >= count) return;
+    session = saved;
+  } catch {
+    // Storage can be unavailable, or a saved session can be invalid.
+  }
+}
+
+function saveSession() {
+  try {
+    sessionStorage.setItem(sessionKey, JSON.stringify(session));
+  } catch {
+    // Keep the current study session usable when storage is unavailable.
+  }
+}
+
+function reset() {
+  session = newSession();
+  revealed = false;
+  try {
+    sessionStorage.removeItem(sessionKey);
+  } catch {
+    // The in-memory session is already reset.
+  }
+  render();
+}
+
+function currentPhraseIndex() {
+  return session.reviewQueue[session.index] ?? session.index;
+}
+
 function render() {
-  const item = phrases[index];
+  const { index, reversed, repeatQueue, reviewQueue } = session;
+  const isReviewing = reviewQueue.length > 0;
+  const count = reviewQueue.length || phrases.length;
+  const phraseIndex = currentPhraseIndex();
+  const item = phrases[phraseIndex];
   const source = reversed ? 'sr' : 'en';
   const target = reversed ? 'en' : 'sr';
   $('source-language').textContent = reversed ? 'SRPSKI' : 'ENGLESKI';
@@ -21,13 +70,19 @@ function render() {
   $('switch').setAttribute('aria-checked', String(reversed));
   $('direction-en').classList.toggle('selected', !reversed);
   $('direction-sr').classList.toggle('selected', reversed);
-  $('counter').textContent = `${item ? index + 1 : 0} / ${phrases.length}`;
+  $('counter').textContent = `${isReviewing ? 'Ponavljanje · ' : ''}${item ? index + 1 : 0} / ${count}`;
+  $('reset').disabled = !item;
   $('switch').disabled = !item;
   $('reveal').disabled = !item;
   $('previous').disabled = !item || index === 0;
-  $('next').disabled = !item || phrases.length < 2;
-  $('next').textContent = item && index === phrases.length - 1 ? 'Od početka ↻' : 'Sledeća →';
-  const percent = item ? Math.round((index + 1) / phrases.length * 100) : 0;
+  $('repeat').disabled = !item;
+  $('repeat').setAttribute('aria-pressed', String(repeatQueue.includes(phraseIds[phraseIndex])));
+  $('next').disabled = !item || (phrases.length === 1 && !isReviewing && !repeatQueue.length);
+  $('next').textContent = 'Sledeća →';
+  if (item && index === count - 1) {
+    $('next').textContent = repeatQueue.length ? 'Ponavljaj →' : 'Od početka ↻';
+  }
+  const percent = item ? Math.round((index + 1) / count * 100) : 0;
   $('progress').style.width = `${percent}%`;
   $('progress').parentElement.setAttribute('aria-valuenow', String(percent));
 }
@@ -37,37 +92,66 @@ function setPhrases(data) {
     throw new Error('JSON mora sadržati niz objekata sa nepraznim poljima en i sr.');
   }
   phrases = data;
-  index = 0;
-  revealed = false;
+  // Identical phrase pairs can occur on more than one card.
+  const firstIndexByPhrase = new Map();
+  phraseIds = phrases.map(({ en, sr }, index) => {
+    const key = JSON.stringify([en, sr]);
+    if (!firstIndexByPhrase.has(key)) firstIndexByPhrase.set(key, index);
+    return firstIndexByPhrase.get(key);
+  });
+  restoreSession();
+  saveSession();
   render();
 }
 
 function next() {
-  if (phrases.length < 2) return;
-  index = (index + 1) % phrases.length;
+  if ($('next').disabled) return;
+  const { reviewQueue, repeatQueue } = session;
+  const count = reviewQueue.length || phrases.length;
+  if (session.index < count - 1) {
+    session.index++;
+  } else {
+    session.index = 0;
+    session.reviewQueue = repeatQueue;
+    session.repeatQueue = [];
+  }
   revealed = false;
+  saveSession();
   render();
 }
 
 function previous() {
-  if (index === 0) return;
-  index--;
+  if (session.index === 0) return;
+  session.index--;
   revealed = false;
+  saveSession();
+  render();
+}
+
+function markForRepeat() {
+  const id = phraseIds[currentPhraseIndex()];
+  if (id === undefined || session.repeatQueue.includes(id)) return;
+  session.repeatQueue.push(id);
+  saveSession();
   render();
 }
 
 function toggleTranslation() {
   if (!phrases.length) return;
   revealed = !revealed;
+  saveSession();
   render();
 }
 
+$('reset').addEventListener('click', reset);
 $('reveal').addEventListener('click', toggleTranslation);
 $('next').addEventListener('click', next);
 $('previous').addEventListener('click', previous);
+$('repeat').addEventListener('click', markForRepeat);
 $('switch').addEventListener('click', () => {
-  reversed = !reversed;
+  session.reversed = !session.reversed;
   revealed = false;
+  saveSession();
   render();
 });
 
