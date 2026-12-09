@@ -5,8 +5,17 @@ let phraseIds = [];
 let session = newSession();
 let revealed = false;
 
+function shuffledOrder(start = 0) {
+  const order = Array.from({ length: phrases.length - start }, (_, index) => start + index);
+  for (let index = order.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [order[index], order[other]] = [order[other], order[index]];
+  }
+  return order;
+}
+
 function newSession() {
-  return { reversed: false, index: 0, reviewQueue: [], repeatQueue: [] };
+  return { reversed: false, index: 0, order: shuffledOrder(), reviewQueue: [], repeatQueue: [] };
 }
 
 function restoreSession() {
@@ -14,13 +23,25 @@ function restoreSession() {
     const saved = JSON.parse(sessionStorage.getItem(sessionKey));
     if (!saved || typeof saved.reversed !== 'boolean') return;
 
+    const { index, order, reviewQueue, repeatQueue } = saved;
     const isPhraseIndex = (id) => Number.isInteger(id) && id >= 0 && id < phrases.length;
     const isQueue = (queue) => Array.isArray(queue) && queue.every(isPhraseIndex);
-    if (!isQueue(saved.reviewQueue) || !isQueue(saved.repeatQueue)) return;
+    if (!isQueue(reviewQueue) || !isQueue(repeatQueue)) return;
+    if (order !== undefined && (!isQueue(order) || new Set(order).size !== order.length || order.some(id => id >= order.length))) return;
 
-    const count = saved.reviewQueue.length || phrases.length;
-    if (!Number.isInteger(saved.index) || saved.index < 0 || saved.index >= count) return;
-    session = saved;
+    const count = reviewQueue.length || (order?.length ?? phrases.length);
+    if (!Number.isInteger(index) || index < 0 || index >= count) return;
+
+    if (order === undefined) {
+      // Keep the current card and completed portion when upgrading an older session.
+      const firstUnseen = reviewQueue.length ? 0 : index + 1;
+      const seen = Array.from({ length: firstUnseen }, (_, id) => id);
+      saved.order = [...seen, ...shuffledOrder(firstUnseen)];
+    } else {
+      // Keep the saved order when new cards are appended to the deck.
+      saved.order = [...order, ...shuffledOrder(order.length)];
+    }
+    return saved;
   } catch {
     // Storage can be unavailable, or a saved session can be invalid.
   }
@@ -37,16 +58,12 @@ function saveSession() {
 function reset() {
   session = newSession();
   revealed = false;
-  try {
-    sessionStorage.removeItem(sessionKey);
-  } catch {
-    // The in-memory session is already reset.
-  }
+  saveSession();
   render();
 }
 
 function currentPhraseIndex() {
-  return session.reviewQueue[session.index] ?? session.index;
+  return session.reviewQueue[session.index] ?? session.order[session.index];
 }
 
 function render() {
@@ -99,7 +116,7 @@ function setPhrases(data) {
     if (!firstIndexByPhrase.has(key)) firstIndexByPhrase.set(key, index);
     return firstIndexByPhrase.get(key);
   });
-  restoreSession();
+  session = restoreSession() ?? newSession();
   saveSession();
   render();
 }
