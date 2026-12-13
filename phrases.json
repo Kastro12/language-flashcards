@@ -88,8 +88,8 @@
   { "en": "Explore the surrounding area", "sr": "Istražiti okolinu" },
   { "en": "Meet your expectations", "sr": "Ispuniti tvoja očekivanja" },
   { "en": "Depending on your preferences", "sr": "U zavisnosti od tvojih preferencija" },
-  { "en": "Be known for something", "sr": "Biti poznat po nečemu" },
-  { "en": "Be known as something", "sr": "Biti poznat kao nešto" },
+  { "en": "He is known for his intelligence", "sr": "On je poznat po svojoj inteligenciji" },
+  { "en": "He is known as a genius", "sr": "On je poznat kao genije" },
   { "en": "Appeal to families", "sr": "Biti privlačan porodicama" },
   { "en": "Match your interests", "sr": "Odgovarati tvojim interesovanjima" },
   { "en": "Explore remote locations", "sr": "Istražiti udaljene lokacije" },
@@ -104,5 +104,5 @@
   { "en": "Rather than focusing on speed, we should focus on quality.", "sr": "Umesto da se fokusiramo na brzinu, trebalo bi da se fokusiramo na kvalitet." },
   { "en": "Although the application is simple, it meets users' needs.", "sr": "Iako je aplikacija jednostavna, zadovoljava potrebe korisnika." },
   { "en": "Let me know what you're looking for.", "sr": "Reci mi šta tražiš." },
-  { "en": "This destination appeals to both families and nature lovers.", "sr": "Ova destinacija je privlačna i porodicama i ljubiteljima prirode." }
-]
+  { "en": "This destination appeals to both families and nature lovers.", "sr": "Ova destinacija je privlačna i porodicama i ljubiteljima prirode." },
+  { "en": "Instead of coffee, drink tea", "sr": "Umesto kafe, pijte čaj" }]
